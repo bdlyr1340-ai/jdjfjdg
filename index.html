@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتجر الرخيص - لوحة التحكم الإحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --background: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --special: #fef3c7;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; transition: all 0.2s ease; }
+        body { background-color: var(--background); color: var(--text-dark); margin: 0; padding: 20px; }
+
+        .container { max-width: 1300px; margin: 0 auto; }
+
+        /* Header & Dashboard */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #1e293b);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 { margin: 0; font-size: 2.2rem; font-weight: 900; letter-spacing: -1px; }
+        .header p { opacity: 0.8; margin-top: 5px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-right: 5px solid var(--secondary);
+        }
+
+        .stat-box.expired { border-right-color: var(--danger); }
+        .stat-box.income { border-right-color: var(--success); }
+
+        .stat-val { font-size: 1.8rem; font-weight: 800; display: block; }
+        .stat-label { color: var(--text-light); font-size: 0.9rem; }
+
+        /* Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+
+        /* Form Card */
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .card h2 { font-size: 1.2rem; margin-bottom: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--text-dark); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: #f8fafc;
+        }
+        input:focus { border-color: var(--secondary); outline: none; background: #fff; }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-primary:hover { background: #2563eb; transform: translateY(-2px); }
+
+        /* Table & Filters */
+        .table-section { background: transparent; }
+        .filter-bar {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th { background: #f8fafc; padding: 15px; text-align: right; color: var(--text-light); font-size: 0.85rem; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-weight: 700; color: var(--primary); }
+        .user-sub { font-size: 0.8rem; color: var(--text-light); }
+
+        .badge { padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; }
+        .badge-paid { background: #dcfce7; color: #166534; }
+        .badge-unpaid { background: #fee2e2; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+
+        .actions { display: flex; gap: 5px; }
+        .btn-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Export Card Style */
+        #export-card-hidden { position: fixed; left: -9999px; }
+        .receipt-card {
+            width: 450px;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+        .receipt-header { border-bottom: 2px dashed #eee; margin-bottom: 20px; padding-bottom: 20px; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 1.1rem; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        tr { animation: fadeIn 0.3s ease forwards; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>المتجر الرخيص 💸</h1>
+            <p>نظام إدارة الاشتراكات الذكي - الإصدار الإحترافي</p>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="stat-box">
+                <div>
+                    <span class="stat-label">إجمالي الزبائن</span>
+                    <span class="stat-val" id="count-total">0</span>
+                </div>
+                <div style="font-size: 2rem;">👥</div>
+            </div>
+            <div class="stat-box income">
+                <div>
+                    <span class="stat-label">المبالغ المحصلة</span>
+                    <span class="stat-val" id="count-money">0</span>
+                </div>
+                <div style="font-size: 2rem; color: var(--success);">💰</div>
+            </div>
+            <div class="stat-box expired">
+                <div>
+                    <span class="stat-label">اشتراكات منتهية</span>
+                    <span class="stat-val" id="count-expired" style="color: var(--danger);">0</span>
+                </div>
+                <div style="font-size: 2rem;">⏳</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>إضافة اشتراك جديد</h2>
+                
+                <div class="input-group">
+                    <label>نوع الخدمة</label>
+                    <select id="sub-service">
+                        <option value="ChatGPT Plus">ChatGPT Plus 🤖</option>
+                        <option value="Canva Pro">Canva Pro 🎨</option>
+                        <option value="CapCut Pro">CapCut Pro 🎬</option>
+                        <option value="YouTube Premium">YouTube Premium 📺</option>
+                        <option value="عضوية خاصة">عضوية خاصة ⭐</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>نوع الاشتراك</label>
+                    <select id="sub-duration" onchange="calculateDate()">
+                        <option value="شهري">شهري</option>
+                        <option value="3 أشهر">3 أشهر</option>
+                        <option value="6 أشهر">6 أشهر</option>
+                        <option value="سنوي">سنوي</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>اسم الزبون</label>
+                    <input type="text" id="cust-name" placeholder="مثال: أحمد العبدلي">
+                </div>
+
+                <div class="input-group">
+                    <label>رقم الواتساب</label>
+                    <input type="text" id="cust-phone" placeholder="07xxxxxxxxx">
+                </div>
+
+                <div class="input-group">
+                    <label>الإيميل (اختياري)</label>
+                    <input type="email" id="cust-email" placeholder="example@mail.com">
+                </div>
+
+                <div class="input-group">
+                    <label>المبلغ (دينار عراقي)</label>
+                    <input type="number" id="cust-price" value="15000">
+                </div>
+
+                <div class="input-group">
+                    <label>تاريخ البدء</label>
+                    <input type="date" id="cust-start" onchange="calculateDate()">
+                </div>
+
+                <div class="input-group">
+                    <label>تاريخ الانتهاء (تلقائي)</label>
+                    <input type="date" id="cust-end" disabled>
+                </div>
+
+                <button class="btn btn-primary" onclick="addCustomer()">حفظ البيانات 💾</button>
+            </div>
+
+            <div class="table-section">
+                <div class="filter-bar">
+                    <input type="text" id="search" placeholder="ابحث بالاسم، الرقم، أو الخدمة..." oninput="render()">
+                    <select id="filter-status" onchange="render()" style="width: 150px;">
+                        <option value="all">كل الحالات</option>
+                        <option value="paid">مدفوع</option>
+                        <option value="unpaid">غير مدفوع</option>
+                    </select>
+                    <button class="btn" style="width: auto; background: #eee;" onclick="exportCSV()">تصدير Excel</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الزبون والخدمة</th>
+                                <th>تاريخ النهاية</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="export-card-hidden">
+        <div id="receipt-area" class="receipt-card">
+            <div class="receipt-header">
+                <h1 style="color:var(--secondary); margin:0;">المتجر الرخيص</h1>
+                <p>إيصال اشتراك رقمي</p>
+            </div>
+            <div id="receipt-body"></div>
+            <div style="margin-top:30px; border-top:1px solid #eee; padding-top:20px;">
+                <p>تواصل معنا عبر الواتساب: 9647782228104</p>
+                <p style="font-size:0.8rem; color:#999;">شكراً لثقتكم بنا!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store Config
+        const STORE_NAME = "المتجر الرخيص";
+        const STORE_WHATSAPP = "9647782228104";
+
+        let customers = JSON.parse(localStorage.getItem('alrakhis_db')) || [];
+
+        // Set Default Date
+        document.getElementById('cust-start').valueAsDate = new Date();
+        calculateDate();
+
+        function calculateDate() {
+            const start = new Date(document.getElementById('cust-start').value);
+            const duration = document.getElementById('sub-duration').value;
+            let end = new Date(start);
+
+            if(duration === 'شهري') end.setMonth(end.getMonth() + 1);
+            else if(duration === '3 أشهر') end.setMonth(end.getMonth() + 3);
+            else if(duration === '6 أشهر') end.setMonth(end.getMonth() + 6);
+            else if(duration === 'سنوي') end.setFullYear(end.getFullYear() + 1);
+
+            document.getElementById('cust-end').value = end.toISOString().split('T')[0];
+        }
+
+        function addCustomer() {
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const price = document.getElementById('cust-price').value;
+
+            if(!name || !phone) return alert("يرجى إدخال الاسم ورقم الهاتف");
+
+            const customer = {
+                id: crypto.randomUUID(),
+                name,
+                phone,
+                email: document.getElementById('cust-email').value || '-',
+                service: document.getElementById('sub-service').value,
+                duration: document.getElementById('sub-duration').value,
+                price: price,
+                start: document.getElementById('cust-start').value,
+                end: document.getElementById('cust-end').value,
+                paid: false
+            };
+
+            customers.unshift(customer);
+            save();
+            clearInputs();
+        }
+
+        function save() {
+            localStorage.setItem('alrakhis_db', JSON.stringify(customers));
+            render();
+        }
+
+        function clearInputs() {
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-phone').value = '';
+        }
+
+        function deleteCust(id) {
+            if(confirm("هل تريد حذف هذا الزبون نهائياً؟")) {
+                customers = customers.filter(c => c.id !== id);
+                save();
+            }
+        }
+
+        function togglePaid(id) {
+            const idx = customers.findIndex(c => c.id === id);
+            customers[idx].paid = !customers[idx].paid;
+            save();
+        }
+
+        function getStatus(c) {
+            const today = new Date();
+            const end = new Date(c.end);
+            const diffTime = end - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) return { label: 'منتهي ⏳', class: 'badge-unpaid' };
+            if (diffDays <= 3) return { label: 'قارب الانتهاء ⚠️', class: 'badge-warning' };
+            return c.paid ? { label: 'مدفوع ✅', class: 'badge-paid' } : { label: 'لم يدفع ❌', class: 'badge-unpaid' };
+        }
+
+        function render() {
+            const table = document.getElementById('data-table');
+            const search = document.getElementById('search').value.toLowerCase();
+            const filter = document.getElementById('filter-status').value;
+            
+            table.innerHTML = '';
+            let totalMoney = 0;
+            let expiredCount = 0;
+
+            customers.filter(c => {
+                const matchSearch = c.name.toLowerCase().includes(search) || c.phone.includes(search) || c.service.toLowerCase().includes(search);
+                const matchFilter = filter === 'all' || (filter === 'paid' && c.paid) || (filter === 'unpaid' && !c.paid);
+                return matchSearch && matchFilter;
+            }).forEach(c => {
+                const status = getStatus(c);
+                if(c.paid) totalMoney += parseInt(c.price);
+                if(status.label.includes('منتهي')) expiredCount++;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div class="user-info">
+                            <span class="user-name">${c.name}</span>
+                            <span class="user-sub">${c.service} (${c.duration})</span>
+                        </div>
+                    </td>
+                    <td><small>${c.end}</small></td>
+                    <td><b>${c.price}</b> <small>د.ع</small></td>
+                    <td><span class="badge ${status.class}">${status.label}</span></td>
+                    <td class="actions">
+                        <button class="btn-icon" style="background:var(--success)" onclick="togglePaid('${c.id}')" title="تغيير حالة الدفع">✔</button>
+                        <button class="btn-icon" style="background:var(--secondary)" onclick="sendWhatsapp('${c.id}')" title="ارسال واتساب">💬</button>
+                        <button class="btn-icon" style="background:var(--accent)" onclick="exportImage('${c.id}')" title="تحميل صورة">🖼</button>
+                        <button class="btn-icon" style="background:var(--danger)" onclick="deleteCust('${c.id}')" title="حذف">🗑</button>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+
+            document.getElementById('count-total').innerText = customers.length;
+            document.getElementById('count-money').innerText = totalMoney.toLocaleString();
+            document.getElementById('count-expired').innerText = expiredCount;
+        }
+
+        function sendWhatsapp(id) {
+            const c = customers.find(x => x.id === id);
+            let phone = c.phone.replace(/\s+/g, '');
+            if(phone.startsWith('07')) phone = '964' + phone.substring(1);
+            
+            const msg = `*${STORE_NAME}* 💸\n\nعزيزي ${c.name}،\nتم تفعيل اشتراكك في: *${c.service}*\nالمدة: ${c.duration}\nينتهي في: ${c.end}\nالمبلغ: ${c.price} دينار عراقي\nحالة الدفع: ${c.paid ? 'مدفوع ✅' : 'يرجى الدفع ❌'}\n\nشكراً لتعاملك معنا!\nواتساب المتجر: ${STORE_WHATSAPP}`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+        }
+
+        function exportImage(id) {
+            const c = customers.find(x => x.id === id);
+            const body = document.getElementById('receipt-body');
+            body.innerHTML = `
+                <div class="receipt-row"><span>الاسم:</span> <b>${c.name}</b></div>
+                <div class="receipt-row"><span>الخدمة:</span> <b>${c.service}</b></div>
+                <div class="receipt-row"><span>المدة:</span> <b>${c.duration}</b></div>
+                <div class="receipt-row"><span>تاريخ النهاية:</span> <b>${c.end}</b></div>
+                <div class="receipt-row" style="color:var(--success); font-size:1.5rem; margin-top:20px;">
+                    <span>المبلغ:</span> <b>${c.price} د.ع</b>
+                </div>
+                <div class="receipt-row"><span>حالة الدفع:</span> <b>${c.paid ? 'تم الدفع ✅' : 'بانتظار الدفع'}</b></div>
+            `;
+
+            html2canvas(document.getElementById('receipt-area'), { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `المتجر_الرخيص_${c.name}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function exportCSV() {
+            let csv = "\ufeffالاسم,الهاتف,الخدمة,المبلغ,تاريخ الانتهاء,الحالة\n";
+            customers.forEach(c => {
+                csv += `${c.name},${c.phone},${c.service},${c.price},${c.end},${c.paid?'مدفوع':'غير مدفوع'}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "data_alrakhis.csv";
+            link.click();
+        }
+
+        render();
+    </script>
+</body>
+</html>
